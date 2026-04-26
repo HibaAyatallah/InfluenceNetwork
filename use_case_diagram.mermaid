@@ -1,0 +1,24 @@
+usecaseDiagram
+    actor User
+    
+    package "InfluenceNetwork System" {
+        usecase UC1 as "Manage Influencers"
+        usecase UC2 as "Import from Instagram"
+        usecase UC3 as "View Dashboard & Stats"
+        usecase UC4 as "Analyze Influence Scores"
+        usecase UC5 as "Explore Network Graph"
+        usecase UC6 as "Manage Brand Collaborations"
+        usecase UC7 as "View Detailed Analytics"
+    }
+
+    User --> UC1
+    User --> UC2
+    User --> UC3
+    User --> UC4
+    User --> UC5
+    User --> UC6
+    User --> UC7
+
+    UC1 ..> UC2 : <<include>>
+    UC3 ..> UC4 : <<include>>
+    UC5 ..> UC4 : <<include>>

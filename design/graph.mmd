@@ -1,0 +1,15 @@
+%% Graph model for InfluenceNetwork (Mermaid)
+%% Render with Mermaid live editor or compatible tools
+
+flowchart LR
+  subgraph Nodes
+    I[Influenceur]
+    F[Follower]
+    P[Publication]
+  end
+
+  F -- :SUIT --> I
+  I -- :A_PUBLIÉ --> P
+
+  classDef nodeStyle fill:#f9f,stroke:#333,stroke-width:1px;
+  class I,F,P nodeStyle;

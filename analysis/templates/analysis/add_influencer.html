@@ -1,0 +1,89 @@
+{% extends "analysis/base.html" %}
+
+{% block title %}Add Influencer - InfluenceNetwork{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <!-- Header -->
+        <section class="text-center py-4 mb-4" data-aos="fade-up">
+            <i class="fas fa-user-plus fs-1 text-pink mb-3"></i>
+            <h1 class="display-5 fw-bold mb-3">
+                Add <span class="gradient-text">Influencer</span>
+            </h1>
+            <p class="text-muted">
+                Enter an Instagram username to fetch their profile data automatically
+            </p>
+        </section>
+
+        <!-- Form Card -->
+        <div class="card-premium" data-aos="fade-up" data-aos-delay="100">
+            <form method="post" action="{% url 'add_influencer' %}">
+                {% csrf_token %}
+
+                <div class="mb-4">
+                    <label class="form-label text-muted small text-uppercase fw-bold mb-2">
+                        <i class="fab fa-instagram me-2"></i>Instagram Username
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text"
+                            style="background: rgba(255,255,255,0.05); border-color: var(--glass-border); color: var(--text-muted);">@</span>
+                        <input type="text" name="username_insta" class="form-control form-control-dark"
+                            placeholder="username" required autofocus style="border-left: none;">
+                    </div>
+                    <div class="form-text text-muted mt-2">
+                        <i class="fas fa-info-circle me-1"></i>We'll fetch their profile picture, bio, and stats
+                        automatically
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-muted small text-uppercase fw-bold mb-2">
+                        <i class="fas fa-tag me-2"></i>Category
+                    </label>
+                    <select name="categorie" class="form-select form-control-dark"
+                        style="background-color: #1a1a1f !important; color: #ffffff !important; border: 1px solid rgba(255,255,255,0.1) !important;">
+                        <option value="Tech" style="background-color: #1a1a1f; color: #ffffff;">Tech</option>
+                        <option value="Beauty" style="background-color: #1a1a1f; color: #ffffff;">Beauty</option>
+                        <option value="Fashion" style="background-color: #1a1a1f; color: #ffffff;">Fashion</option>
+                        <option value="Fitness" style="background-color: #1a1a1f; color: #ffffff;">Fitness</option>
+                        <option value="Food" style="background-color: #1a1a1f; color: #ffffff;">Food</option>
+                        <option value="Travel" style="background-color: #1a1a1f; color: #ffffff;">Travel</option>
+                        <option value="Gaming" style="background-color: #1a1a1f; color: #ffffff;">Gaming</option>
+                        <option value="Music" style="background-color: #1a1a1f; color: #ffffff;">Music</option>
+                        <option value="Sports" style="background-color: #1a1a1f; color: #ffffff;">Sports</option>
+                        <option value="Entertainment" style="background-color: #1a1a1f; color: #ffffff;">Entertainment
+                        </option>
+                        <option value="Other" style="background-color: #1a1a1f; color: #ffffff;">Other</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-gradient w-100 py-3">
+                    <i class="fas fa-magic me-2"></i>Fetch & Add Profile
+                </button>
+            </form>
+        </div>
+
+        <!-- Tips -->
+        <div class="card-premium mt-4" data-aos="fade-up" data-aos-delay="200">
+            <h6 class="fw-bold mb-3">
+                <i class="fas fa-lightbulb text-pink me-2"></i>Tips
+            </h6>
+            <ul class="list-unstyled text-muted mb-0">
+                <li class="mb-2"><i class="fas fa-check text-pink me-2"></i>Enter public Instagram usernames only</li>
+                <li class="mb-2"><i class="fas fa-check text-pink me-2"></i>Profile data is fetched in real-time</li>
+                <li><i class="fas fa-check text-pink me-2"></i>Latest 3 posts will be captured</li>
+            </ul>
+        </div>
+
+        <!-- Back Link -->
+        <div class="mt-4 text-center" data-aos="fade-up" data-aos-delay="300">
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-glow">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

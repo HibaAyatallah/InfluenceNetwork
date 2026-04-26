@@ -1,0 +1,46 @@
+classDiagram
+    class Influenceur {
+        +String nom
+        +String username_insta
+        +String id_compte
+        +String categorie
+        +String photo_url
+        +String user_id
+        +Integer follower_count
+        +Integer following_count
+        +Integer post_count
+        +String bio
+        +get_nombre_followers()
+    }
+
+    class Publication {
+        +String id_post
+        +String titre
+        +String photo_url
+        +String localisation
+        +Integer nombre_likes
+    }
+
+    class Marque {
+        +String nom
+        +String logo_url
+    }
+
+    class Follower {
+        +String nom
+    }
+
+    class InfluencerSnapshot {
+        +DateTime date
+        +Integer follower_count
+        +Integer following_count
+        +Integer post_count
+        +Integer total_likes
+    }
+
+    Influenceur "1" -- "*" Publication : A_PUBLIÉ
+    Influenceur "0..*" -- "0..*" Marque : A_COLLABORÉ
+    Influenceur "1" -- "*" InfluencerSnapshot : HAS_SNAPSHOT
+    Follower "0..*" -- "0..*" Influenceur : SUIT
+    Influenceur "0..*" -- "0..*" Influenceur : FOLLOWS_INFLUENCER
+    Influenceur "0..*" -- "0..*" Influenceur : CHECKED_CONNECTION

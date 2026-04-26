@@ -1,0 +1,283 @@
+{% extends "analysis/base.html" %}
+{% load number_filters %}
+
+{% block title %}{{ influenceur.nom }} - InfluenceNetwork{% endblock %}
+
+{% block content %}
+
+<!-- Profile Header -->
+<section class="card-premium mb-5" data-aos="fade-up">
+    <div class="row align-items-center">
+        <!-- Profile Image -->
+        <div class="col-md-3 text-center mb-4 mb-md-0">
+            <div class="position-relative d-inline-block" data-aos="zoom-in" data-aos-delay="200">
+                {% if influenceur.photo_url %}
+                <img src="{{ influenceur.photo_url }}" class="rounded-circle" style="width: 180px; height: 180px; object-fit: cover; 
+                            border: 4px solid transparent;
+                            background: linear-gradient(var(--bg-dark), var(--bg-dark)) padding-box,
+                                        linear-gradient(135deg, var(--primary-pink), var(--accent-purple)) border-box;
+                            box-shadow: 0 0 40px rgba(255, 45, 117, 0.3);">
+                {% else %}
+                <img src="https://ui-avatars.com/api/?name={{ influenceur.nom|urlencode }}&size=180&background=ff2d75&color=fff"
+                    class="rounded-circle" style="width: 180px; height: 180px; object-fit: cover;">
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Profile Info -->
+        <div class="col-md-9">
+            <div class="d-flex flex-wrap justify-content-between align-items-start mb-3">
+                <div data-aos="fade-left" data-aos-delay="100">
+                    <h1 class="display-4 fw-bold mb-1">{{ influenceur.nom }}</h1>
+                    <p class="text-pink fs-5 mb-0">
+                        <i class="fab fa-instagram me-2"></i>@{{ influenceur.username_insta }}
+                    </p>
+                </div>
+                <span class="badge glow-pink rounded-pill px-4 py-2 fs-6" style="background: var(--primary-pink);"
+                    data-aos="fade-left" data-aos-delay="200">
+                    {{ influenceur.categorie }}
+                </span>
+            </div>
+
+            {% if influenceur.bio %}
+            <p class="text-muted fs-5 mb-4" style="max-width: 700px;" data-aos="fade-up" data-aos-delay="200">
+                {{ influenceur.bio }}
+            </p>
+            {% endif %}
+
+            <!-- Stats -->
+            <div class="d-flex flex-wrap gap-5 mt-4">
+                <div class="text-center" data-aos="fade-up" data-aos-delay="100">
+                    <div class="stat-number">{{ influenceur.follower_count|format_number }}</div>
+                    <div class="stat-label">Followers</div>
+                </div>
+                <div class="text-center" data-aos="fade-up" data-aos-delay="200">
+                    <div class="stat-number">{{ influenceur.following_count|format_number }}</div>
+                    <div class="stat-label">Following</div>
+                </div>
+                <div class="text-center" data-aos="fade-up" data-aos-delay="300">
+                    <div class="stat-number">{{ influenceur.post_count|format_number }}</div>
+                    <div class="stat-label">Posts</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Network Connections -->
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4" data-aos="fade-up">
+        <h3 class="fw-bold mb-0">
+            <span class="gradient-text">Network</span> Connections
+        </h3>
+        <a href="{% url 'network' %}" class="btn btn-sm btn-outline-glow">
+            <i class="fas fa-project-diagram me-2"></i>View Full Network
+        </a>
+    </div>
+
+    <div class="card-premium" data-aos="fade-up">
+        {% if connections %}
+        <div class="row g-3">
+            {% for conn in connections %}
+            <div class="col-md-6 col-lg-4">
+                <a href="{% url 'detail' conn.nom %}"
+                    class="d-flex align-items-center gap-3 p-3 text-decoration-none rounded-3"
+                    style="background: rgba(255,255,255,0.03); transition: all 0.3s;"
+                    onmouseover="this.style.background='rgba(255,45,117,0.1)'"
+                    onmouseout="this.style.background='rgba(255,255,255,0.03)'">
+                    <img src="{{ conn.photo_url|default:'https://via.placeholder.com/50' }}" class="rounded-circle"
+                        style="width: 50px; height: 50px; object-fit: cover; border: 2px solid var(--primary-pink);">
+                    <div>
+                        <div class="text-white fw-bold">{{ conn.nom }}</div>
+                        <small class="text-muted">@{{ conn.username_insta }}</small>
+                    </div>
+                    <i class="fas fa-link text-pink ms-auto opacity-50"></i>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="fas fa-link fs-2 text-muted mb-3"></i>
+            <p class="text-muted mb-0">No connections yet. Go to Network page to add connections.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Posts Section -->
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-4" data-aos="fade-up">
+        <h3 class="fw-bold mb-0">
+            <span class="gradient-text">Latest</span> Posts
+        </h3>
+        <span class="badge bg-transparent border border-secondary text-muted rounded-pill px-3 py-2">
+            <i class="fas fa-images me-2"></i>{{ publications|length }} captured
+        </span>
+    </div>
+
+    <div class="row g-4">
+        {% for post in publications %}
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter }}00">
+            <div class="card-premium h-100 p-0 overflow-hidden" style="padding: 0 !important;">
+                <!-- Post Image -->
+                <div class="position-relative overflow-hidden" style="height: 300px;">
+                    <img src="{{ post.photo_url|default:'https://via.placeholder.com/400x300' }}" class="w-100 h-100"
+                        style="object-fit: cover; transition: transform 0.5s ease;">
+
+                    <!-- Overlay -->
+                    <div class="position-absolute top-0 start-0 w-100 h-100"
+                        style="background: linear-gradient(to top, rgba(10,10,15,0.9) 0%, transparent 50%);"></div>
+
+                    <!-- Likes Badge (only show if likes > 0) -->
+                    {% if post.nombre_likes > 0 %}
+                    <div class="position-absolute top-0 end-0 m-3">
+                        <span class="badge glow-pink" style="background: rgba(255, 45, 117, 0.9);">
+                            <i class="fas fa-heart me-1"></i>{{ post.nombre_likes|format_number }}
+                        </span>
+                    </div>
+                    {% endif %}
+
+                    <!-- Caption -->
+                    <div class="position-absolute bottom-0 start-0 p-4">
+                        <p class="text-white mb-0 small"
+                            style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                            {{ post.titre|default:"No caption" }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12" data-aos="fade-up">
+            <div class="card-premium text-center py-5">
+                <i class="fas fa-camera fs-1 text-muted mb-3"></i>
+                <p class="text-muted mb-0">No posts collected yet. Re-add this influencer to fetch their latest posts.
+                </p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+<br><br>
+<!-- Analytics Charts -->
+{% if chart_labels %}
+<section class="mb-5" data-aos="fade-up">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0">
+            <span class="gradient-text">Growth</span> Analytics
+        </h3>
+        <span class="badge bg-transparent border border-secondary text-muted rounded-pill px-3 py-2">
+            <i class="fas fa-chart-line me-2"></i>{{ chart_labels|length }} snapshot{{ chart_labels|pluralize }}
+        </span>
+    </div>
+
+    <!-- Followers Chart (Full Width) -->
+    <div class="card-premium">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">
+                <i class="fas fa-users text-pink me-2"></i>Followers Over Time
+            </h5>
+            {% if chart_labels|length == 1 %}
+            <span class="badge bg-transparent border border-warning text-warning small">
+                <i class="fas fa-info-circle me-1"></i>Visit again to add more data points
+            </span>
+            {% endif %}
+        </div>
+        <canvas id="followersChart" height="120"></canvas>
+    </div>
+</section>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const chartLabels = {{ chart_labels| safe }};
+    const chartFollowers = {{ chart_followers| safe }};
+
+    const ctx = document.getElementById('followersChart').getContext('2d');
+
+    // Create gradient fill
+    const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+    gradient.addColorStop(0, 'rgba(255, 45, 117, 0.4)');
+    gradient.addColorStop(0.5, 'rgba(255, 45, 117, 0.1)');
+    gradient.addColorStop(1, 'rgba(255, 45, 117, 0)');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                label: 'Followers',
+                data: chartFollowers,
+                borderColor: '#ff2d75',
+                backgroundColor: gradient,
+                fill: true,
+                tension: 0.4,
+                borderWidth: 3,
+                pointBackgroundColor: '#ff2d75',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointRadius: chartLabels.length === 1 ? 8 : 5,
+                pointHoverRadius: 10,
+                pointHoverBackgroundColor: '#ff2d75',
+                pointHoverBorderColor: '#fff',
+                pointHoverBorderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            interaction: {
+                intersect: false,
+                mode: 'index'
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(10, 10, 15, 0.95)',
+                    titleColor: '#ff2d75',
+                    bodyColor: '#fff',
+                    borderColor: '#ff2d75',
+                    borderWidth: 1,
+                    padding: 12,
+                    displayColors: false,
+                    callbacks: {
+                        label: function (context) {
+                            return context.parsed.y.toLocaleString() + ' followers';
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { color: 'rgba(255,255,255,0.03)' },
+                    ticks: { color: '#888', font: { size: 11 } },
+                    border: { color: 'rgba(255,255,255,0.1)' }
+                },
+                y: {
+                    grid: { color: 'rgba(255,255,255,0.03)' },
+                    ticks: {
+                        color: '#888',
+                        font: { size: 11 },
+                        callback: function (value) {
+                            if (value >= 1000000) return (value / 1000000).toFixed(1) + 'M';
+                            if (value >= 1000) return (value / 1000).toFixed(0) + 'K';
+                            return value;
+                        }
+                    },
+                    border: { color: 'rgba(255,255,255,0.1)' }
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+
+<!-- Back Button -->
+<section class="mt-5 mb-5" data-aos="fade-up">
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-glow">
+        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+    </a>
+</section>
+
+{% endblock %}

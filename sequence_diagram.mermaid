@@ -1,0 +1,25 @@
+sequenceDiagram
+    participant U as User
+    participant B as Browser
+    participant V as AddInfluencerView (Django)
+    participant S as InstagramService
+    participant L as Instaloader/Instagram
+    participant DB as Neo4j
+
+    U->>B: Enter Username & Category
+    B->>V: POST /add-influencer/
+    activate V
+    V->>S: fetch_and_save(username, user_id)
+    activate S
+    S->>L: fetch_profile(username)
+    L-->>S: return InstagramProfile
+    S->>S: download_and_save_image(pic_url)
+    S->>DB: save_to_neo4j(profile, user_id)
+    activate DB
+    DB-->>S: Influenceur/Publication nodes saved
+    deactivate DB
+    S-->>V: return Influenceur
+    deactivate S
+    V-->>B: Redirect to All Influencers
+    deactivate V
+    B-->>U: Show Success Message

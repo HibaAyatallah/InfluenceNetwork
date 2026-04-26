@@ -1,0 +1,308 @@
+{% extends "analysis/base.html" %}
+
+{% block title %}Network - InfluenceNetwork{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<section class="text-center py-4 mb-4" data-aos="fade-up">
+    <span class="badge glow-pink rounded-pill px-4 py-2 mb-3" style="background: var(--primary-pink);">
+        <i class="fas fa-project-diagram me-2"></i>Network Graph
+    </span>
+    <h1 class="hero-title mb-3">
+        Influencer <span class="gradient-text">Connections</span>
+    </h1>
+    <p class="text-muted fs-5">
+        Visualize relationships between tracked influencers
+    </p>
+</section>
+
+<!-- Stats -->
+<section class="row g-4 mb-4">
+    <div class="col-md-6" data-aos="fade-up" data-aos-delay="100">
+        <div class="card-premium text-center h-100">
+            <i class="fas fa-users fs-1 text-pink mb-3"></i>
+            <div class="stat-number">{{ total_nodes }}</div>
+            <div class="stat-label">Influencers</div>
+        </div>
+    </div>
+    <div class="col-md-6" data-aos="fade-up" data-aos-delay="200">
+        <div class="card-premium text-center h-100">
+            <i class="fas fa-link fs-1 text-purple mb-3"></i>
+            <div class="stat-number">{{ total_links }}</div>
+            <div class="stat-label">Connections</div>
+        </div>
+    </div>
+</section>
+
+<!-- Network Graph -->
+<section class="card-premium mb-5" data-aos="fade-up" style="min-height: 600px; position: relative; overflow: hidden;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0">
+            <i class="fas fa-brain text-pink me-2"></i>Network Visualization
+        </h4>
+        <div class="d-flex gap-2">
+            <span class="badge bg-transparent border border-secondary text-muted">
+                <i class="fas fa-hand-pointer me-1"></i>Drag nodes
+            </span>
+            <span class="badge bg-transparent border border-secondary text-muted">
+                <i class="fas fa-search-plus me-1"></i>Zoom
+            </span>
+        </div>
+    </div>
+
+    <div id="network-graph" style="width: 100%; height: 500px;"></div>
+
+    {% if total_nodes == 0 %}
+    <div class="text-center py-5">
+        <i class="fas fa-users-slash fs-1 text-muted mb-3"></i>
+        <p class="text-muted">Add some influencers to see the network graph</p>
+        <a href="{% url 'add_influencer' %}" class="btn btn-gradient">
+            <i class="fas fa-plus me-2"></i>Add Influencer
+        </a>
+    </div>
+    {% endif %}
+</section>
+
+<!-- Manage Connections -->
+<section class="card-premium mb-5" data-aos="fade-up">
+    <h5 class="fw-bold mb-4">
+        <i class="fas fa-link text-pink me-2"></i>Manage Connections
+    </h5>
+
+    <div class="row g-4">
+        <!-- Add Connection -->
+        <div class="col-lg-6">
+            <div class="p-3 rounded-3"
+                style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+                <h6 class="text-success mb-3"><i class="fas fa-plus-circle me-2"></i>Add Connection</h6>
+                <form id="connectForm">
+                    {% csrf_token %}
+                    <select name="influencer1" id="influencer1" class="form-select form-control-dark mb-2" required
+                        style="background-color: #1a1a1f !important; color: #ffffff !important; border: 1px solid rgba(255,255,255,0.1) !important;">
+                        <option value="" style="background-color: #1a1a1f; color: #ffffff;">Select first influencer...</option>
+                        {% for inf in influencers %}
+                        <option value="{{ inf.username_insta }}" style="background-color: #1a1a1f; color: #ffffff;">{{ inf.nom }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="text-center my-2"><i class="fas fa-exchange-alt text-pink"></i></div>
+                    <select name="influencer2" id="influencer2" class="form-select form-control-dark mb-3" required
+                        style="background-color: #1a1a1f !important; color: #ffffff !important; border: 1px solid rgba(255,255,255,0.1) !important;">
+                        <option value="" style="background-color: #1a1a1f; color: #ffffff;">Select second influencer...</option>
+                        {% for inf in influencers %}
+                        <option value="{{ inf.username_insta }}" style="background-color: #1a1a1f; color: #ffffff;">{{ inf.nom }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" id="connectBtn" class="btn btn-gradient btn-sm w-100">
+                        <i class="fas fa-link me-2"></i>Connect
+                    </button>
+                </form>
+                <div id="connectStatus" class="mt-2"></div>
+            </div>
+        </div>
+
+        <!-- Delete Connection -->
+        <div class="col-lg-6">
+            <div class="p-3 rounded-3"
+                style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+                <h6 class="text-danger mb-3"><i class="fas fa-unlink me-2"></i>Remove Connection</h6>
+                <form id="disconnectForm">
+                    {% csrf_token %}
+                    <select name="influencer1" id="disconnect1" class="form-select form-control-dark mb-2" required
+                        style="background-color: #1a1a1f !important; color: #ffffff !important; border: 1px solid rgba(255,255,255,0.1) !important;">
+                        <option value="" style="background-color: #1a1a1f; color: #ffffff;">Select first influencer...</option>
+                        {% for inf in influencers %}
+                        <option value="{{ inf.username_insta }}" style="background-color: #1a1a1f; color: #ffffff;">{{ inf.nom }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="text-center my-2"><i class="fas fa-times text-danger"></i></div>
+                    <select name="influencer2" id="disconnect2" class="form-select form-control-dark mb-3" required
+                        style="background-color: #1a1a1f !important; color: #ffffff !important; border: 1px solid rgba(255,255,255,0.1) !important;">
+                        <option value="" style="background-color: #1a1a1f; color: #ffffff;">Select second influencer...</option>
+                        {% for inf in influencers %}
+                        <option value="{{ inf.username_insta }}" style="background-color: #1a1a1f; color: #ffffff;">{{ inf.nom }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" id="disconnectBtn" class="btn btn-outline-danger btn-sm w-100">
+                        <i class="fas fa-unlink me-2"></i>Remove
+                    </button>
+                </form>
+                <div id="disconnectStatus" class="mt-2"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Add connection
+    document.getElementById('connectForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const btn = document.getElementById('connectBtn');
+        const status = document.getElementById('connectStatus');
+        const formData = new FormData(this);
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Connecting...';
+
+        fetch('{% url "add_connection" %}', { method: 'POST', body: formData })
+            .then(r => r.json())
+            .then(data => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-link me-2"></i>Connect';
+                if (data.success) {
+                    status.innerHTML = '<small class="text-success"><i class="fas fa-check me-1"></i>Connected! Refresh to see.</small>';
+                    this.reset();
+                } else {
+                    status.innerHTML = '<small class="text-danger"><i class="fas fa-times me-1"></i>' + data.error + '</small>';
+                }
+            })
+            .catch(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-link me-2"></i>Connect';
+                status.innerHTML = '<small class="text-danger">Error</small>';
+            });
+    });
+
+    // Delete connection
+    document.getElementById('disconnectForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const btn = document.getElementById('disconnectBtn');
+        const status = document.getElementById('disconnectStatus');
+        const formData = new FormData(this);
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Removing...';
+
+        fetch('{% url "delete_connection" %}', { method: 'POST', body: formData })
+            .then(r => r.json())
+            .then(data => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-unlink me-2"></i>Remove';
+                if (data.success) {
+                    status.innerHTML = '<small class="text-success"><i class="fas fa-check me-1"></i>Removed! Refresh to see.</small>';
+                    this.reset();
+                } else {
+                    status.innerHTML = '<small class="text-danger"><i class="fas fa-times me-1"></i>' + data.error + '</small>';
+                }
+            })
+            .catch(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-unlink me-2"></i>Remove';
+                status.innerHTML = '<small class="text-danger">Error</small>';
+            });
+    });
+</script>
+
+<!-- Back -->
+<section class="mb-5" data-aos="fade-up">
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-glow">
+        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+    </a>
+</section>
+
+<!-- D3.js -->
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script>
+    const nodes = {{ nodes_json| safe }};
+    const links = {{ links_json| safe }};
+
+    if (nodes.length > 0) {
+        const container = document.getElementById('network-graph');
+        const width = container.clientWidth;
+        const height = 500;
+
+        const svg = d3.select('#network-graph')
+            .append('svg')
+            .attr('width', width)
+            .attr('height', height)
+            .style('background', 'radial-gradient(circle at center, rgba(255,45,117,0.08) 0%, transparent 60%)');
+
+        const g = svg.append('g');
+        svg.call(d3.zoom().scaleExtent([0.3, 3]).on('zoom', (e) => g.attr('transform', e.transform)));
+
+        // IMPROVED: Closer nodes, less spread
+        const simulation = d3.forceSimulation(nodes)
+            .force('link', d3.forceLink(links).id(d => d.id).distance(100))
+            .force('charge', d3.forceManyBody().strength(-200))
+            .force('center', d3.forceCenter(width / 2, height / 2))
+            .force('collision', d3.forceCollide().radius(40));
+
+        // Links - thicker, more visible
+        const link = g.append('g')
+            .selectAll('line')
+            .data(links)
+            .join('line')
+            .attr('stroke', 'rgba(255, 45, 117, 0.7)')
+            .attr('stroke-width', 3);
+
+        // Nodes
+        const node = g.append('g')
+            .selectAll('g')
+            .data(nodes)
+            .join('g')
+            .call(d3.drag()
+                .on('start', dragstarted)
+                .on('drag', dragged)
+                .on('end', dragended));
+
+        // Bigger circles
+        node.append('circle')
+            .attr('r', 35)
+            .attr('fill', 'rgba(10, 10, 15, 0.95)')
+            .attr('stroke', '#ff2d75')
+            .attr('stroke-width', 3)
+            .style('filter', 'drop-shadow(0 0 15px rgba(255, 45, 117, 0.6))');
+
+        // Profile images
+        node.append('clipPath')
+            .attr('id', d => `clip-${d.id}`)
+            .append('circle')
+            .attr('r', 30);
+
+        node.append('image')
+            .attr('xlink:href', d => d.photo)
+            .attr('x', -30)
+            .attr('y', -30)
+            .attr('width', 60)
+            .attr('height', 60)
+            .attr('clip-path', d => `url(#clip-${d.id})`);
+
+        // Labels - bigger, more visible
+        node.append('text')
+            .attr('dy', 55)
+            .attr('text-anchor', 'middle')
+            .attr('fill', '#fff')
+            .attr('font-size', '13px')
+            .attr('font-weight', 'bold')
+            .style('text-shadow', '0 0 5px rgba(0,0,0,0.8)')
+            .text(d => d.name.length > 12 ? d.name.substring(0, 12) + '...' : d.name);
+
+        node.style('cursor', 'pointer')
+            .on('click', (e, d) => {
+                window.location.href = `/analysis/detail/${encodeURIComponent(d.name)}/`;
+            });
+
+        simulation.on('tick', () => {
+            link
+                .attr('x1', d => d.source.x)
+                .attr('y1', d => d.source.y)
+                .attr('x2', d => d.target.x)
+                .attr('y2', d => d.target.y);
+            node.attr('transform', d => `translate(${d.x},${d.y})`);
+        });
+
+        function dragstarted(event, d) {
+            if (!event.active) simulation.alphaTarget(0.3).restart();
+            d.fx = d.x; d.fy = d.y;
+        }
+        function dragged(event, d) {
+            d.fx = event.x; d.fy = event.y;
+        }
+        function dragended(event, d) {
+            if (!event.active) simulation.alphaTarget(0);
+            d.fx = null; d.fy = null;
+        }
+    }
+</script>
+
+{% endblock %}

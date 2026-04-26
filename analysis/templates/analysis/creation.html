@@ -1,0 +1,44 @@
+{% extends "analysis/base.html" %}
+
+{% block title %}Créer un Profil Complet{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0" style="border-radius: 15px;">
+    <div class="card-body p-4">
+        <h4 class="mb-4" style="color: #ff69b4;">✨ Ajouter un Influenceur</h4>
+        <form method="POST" action="{% url 'creation' %}">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">Nom d'utilisateur Instagram</label>
+                <input type="text" name="username_insta" class="form-control rounded-pill" placeholder="@username"
+                    required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Catégorie</label>
+                <input type="text" name="categorie" class="form-control rounded-pill"
+                    placeholder="Ex: Mode, Tech, Beauté" required>
+            </div>
+            <button type="submit" class="btn text-white w-100 rounded-pill" style="background-color: #ff69b4;">
+                Importer et Créer le Graphe
+            </button>
+        </form>
+
+        <div class="card mt-4 shadow-sm border-0">
+            <div class="card-header bg-white">
+                <h5 style="color: #ff69b4;">🗑️ Gérer les Influenceurs</h5>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for inf in all_influenceurs %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ inf.nom }} (@{{ inf.username_insta }})
+                    <a href="{% url 'delete_influenceur' inf.nom %}" class="btn btn-sm btn-outline-danger rounded-pill"
+                        onclick="return confirm('Supprimer cet influenceur du graphe ?')">
+                        Supprimer
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

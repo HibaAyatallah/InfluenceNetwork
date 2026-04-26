@@ -1,0 +1,212 @@
+{% extends "analysis/base.html" %}
+{% load number_filters %}
+
+{% block title %}All Influencers - InfluenceNetwork{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<section class="d-flex justify-content-between align-items-center mb-5" data-aos="fade-up">
+    <div>
+        <h1 class="display-5 fw-bold mb-2">
+            <span class="gradient-text">All</span> Influencers
+        </h1>
+        <p class="text-muted mb-0">
+            <span class="text-pink fw-bold">{{ total_count }}</span> profiles in your network
+        </p>
+    </div>
+    <a href="{% url 'add_influencer' %}" class="btn btn-gradient">
+        <i class="fas fa-plus me-2"></i>Add New
+    </a>
+</section>
+
+<!-- Influencers Grid -->
+<div class="row g-4">
+    {% for inf in all_influenceurs %}
+    <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter }}0">
+        <div class="card-premium h-100 position-relative">
+            <!-- Delete Button - Top Corner -->
+            <button type="button" class="btn-delete-corner"
+                onclick="showDeleteModal('{{ inf.nom }}', '{% url 'delete_influenceur' influenceur_nom=inf.nom %}')"
+                title="Delete">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <!-- Header with Image -->
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <a href="{% url 'detail' influenceur_nom=inf.nom %}">
+                    <img src="{{ inf.photo_url|default:'https://via.placeholder.com/60' }}" class="rounded-circle"
+                        style="width: 60px; height: 60px; object-fit: cover; border: 2px solid var(--primary-pink);">
+                </a>
+                <div class="flex-grow-1">
+                    <a href="{% url 'detail' influenceur_nom=inf.nom %}" class="text-white text-decoration-none">
+                        <h5 class="fw-bold mb-0">{{ inf.nom }}</h5>
+                    </a>
+                    <small class="text-pink">@{{ inf.username_insta }}</small>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="d-flex justify-content-between mb-4 text-center">
+                <div>
+                    <div class="fs-5 fw-bold">{{ inf.follower_count|format_number }}</div>
+                    <small class="text-muted">Followers</small>
+                </div>
+                <div>
+                    <div class="fs-5 fw-bold">{{ inf.following_count|format_number }}</div>
+                    <small class="text-muted">Following</small>
+                </div>
+                <div>
+                    <div class="fs-5 fw-bold">{{ inf.post_count|format_number }}</div>
+                    <small class="text-muted">Posts</small>
+                </div>
+            </div>
+
+            <!-- Category Badge -->
+            <div class="mb-3">
+                <span class="badge bg-transparent border border-secondary text-muted rounded-pill px-3 py-2">
+                    {{ inf.categorie|default:"Uncategorized" }}
+                </span>
+            </div>
+
+            <!-- View Button Only -->
+            <a href="{% url 'detail' influenceur_nom=inf.nom %}" class="btn btn-gradient w-100">
+                <i class="fas fa-eye me-2"></i>View Profile
+            </a>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12" data-aos="fade-up">
+        <div class="card-premium text-center py-5">
+            <i class="fas fa-users-slash fs-1 text-muted mb-3"></i>
+            <h5 class="fw-bold mb-2">No Influencers Yet</h5>
+            <p class="text-muted mb-4">Start building your network by adding influencers</p>
+            <a href="{% url 'add_influencer' %}" class="btn btn-gradient">
+                <i class="fas fa-plus me-2"></i>Add Your First Influencer
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Back Link -->
+<div class="mt-5 mb-5" data-aos="fade-up">
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-glow">
+        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+    </a>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content"
+            style="background: #1a1a1f; border: 1px solid rgba(255,45,117,0.3); border-radius: 16px;">
+            <div class="modal-header border-0">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-exclamation-triangle text-danger me-2"></i>Confirm Delete
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <p class="text-white mb-3">Are you sure you want to delete <strong id="deleteInfluencerName"
+                        class="text-pink"></strong>?</p>
+                <p class="text-muted small">This action cannot be undone. All data will be permanently removed.</p>
+                <div id="countdown" class="my-4">
+                    <div class="countdown-number" id="countdownNumber">3</div>
+                    <small class="text-muted">Please wait...</small>
+                </div>
+            </div>
+            <div class="modal-footer border-0 justify-content-center gap-2">
+                <button type="button" class="btn btn-outline-glow" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cancel
+                </button>
+                <form id="deleteForm" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" id="confirmDeleteBtn" class="btn btn-danger" disabled>
+                        <i class="fas fa-trash me-2"></i>Delete (<span id="countdownText">3</span>)
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-delete-corner {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: rgba(220, 53, 69, 0.1);
+        border: 1px solid rgba(220, 53, 69, 0.3);
+        color: rgba(220, 53, 69, 0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.3s;
+        z-index: 10;
+    }
+
+    .btn-delete-corner:hover {
+        background: rgba(220, 53, 69, 0.2);
+        color: #dc3545;
+        border-color: #dc3545;
+    }
+
+    .countdown-number {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, rgba(220, 53, 69, 0.2), rgba(220, 53, 69, 0.1));
+        border: 2px solid #dc3545;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: bold;
+        color: #dc3545;
+        margin: 0 auto;
+    }
+</style>
+
+<script>
+    let deleteCountdown = null;
+
+    function showDeleteModal(name, url) {
+        document.getElementById('deleteInfluencerName').textContent = name;
+        document.getElementById('deleteForm').action = url;
+        document.getElementById('confirmDeleteBtn').disabled = true;
+        document.getElementById('countdownNumber').textContent = '3';
+        document.getElementById('countdownText').textContent = '3';
+
+        const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        modal.show();
+
+        // Start countdown
+        let count = 3;
+        clearInterval(deleteCountdown);
+        deleteCountdown = setInterval(() => {
+            count--;
+            document.getElementById('countdownNumber').textContent = count;
+            document.getElementById('countdownText').textContent = count;
+
+            if (count <= 0) {
+                clearInterval(deleteCountdown);
+                document.getElementById('confirmDeleteBtn').disabled = false;
+                document.getElementById('countdownNumber').textContent = '✓';
+                document.getElementById('countdownText').textContent = 'Ready';
+            }
+        }, 1000);
+    }
+
+    // Clear countdown when modal closes
+    document.getElementById('deleteModal').addEventListener('hidden.bs.modal', function () {
+        clearInterval(deleteCountdown);
+    });
+</script>
+
+{% endblock %}

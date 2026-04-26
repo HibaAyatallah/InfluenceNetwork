@@ -1,0 +1,62 @@
+<mxfile host="Electron" modified="2024-03-21T12:00:00.000Z" agent="5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/21.6.8 Chrome/114.0.5735.289 Electron/25.5.0 Safari/537.36" etag="xxxx" version="21.6.8" type="device">
+  <diagram id="ClassDiagram" name="Class Diagram">
+    <mxGraphModel dx="1422" dy="791" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Classes -->
+        <mxCell id="influenceur" value="Influenceur&#10;--&#10;+ nom: String&#10;+ username_insta: String&#10;+ id_compte: String&#10;+ categorie: String&#10;+ photo_url: String&#10;+ user_id: String&#10;+ follower_count: Int&#10;+ following_count: Int&#10;+ post_count: Int&#10;+ bio: String&#10;--&#10;+ get_nombre_followers()" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="320" y="40" width="180" height="230" as="geometry" />
+        </mxCell>
+
+        <mxCell id="publication" value="Publication&#10;--&#10;+ id_post: String&#10;+ titre: String&#10;+ photo_url: String&#10;+ localisation: String&#10;+ nombre_likes: Int" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="600" y="40" width="160" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="marque" value="Marque&#10;--&#10;+ nom: String&#10;+ logo_url: String" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="600" y="320" width="160" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="follower" value="Follower&#10;--&#10;+ nom: String" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="120" width="160" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="snapshot" value="InfluencerSnapshot&#10;--&#10;+ date: DateTime&#10;+ follower_count: Int&#10;+ following_count: Int&#10;+ post_count: Int&#10;+ total_likes: Int" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="320" y="400" width="180" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- Relationships -->
+        <mxCell id="rel1" value="A_PUBLIÉ" style="endArrow=block;endFill=0;endSize=12;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="influenceur" target="publication">
+          <mxGeometry width="160" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel2" value="A_COLLABORÉ" style="endArrow=block;endFill=0;endSize=12;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="influenceur" target="marque">
+          <mxGeometry width="160" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="540" y="155" />
+              <mxPoint x="540" y="355" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel3" value="HAS_SNAPSHOT" style="endArrow=block;endFill=0;endSize=12;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="influenceur" target="snapshot">
+          <mxGeometry width="160" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel4" value="SUIT" style="endArrow=block;endFill=0;endSize=12;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="follower" target="influenceur">
+          <mxGeometry width="160" relative="1" as="geometry" />
+        </mxCell>
+        
+        <!-- Self Relationships -->
+        <mxCell id="rel5" value="FOLLOWS_INFLUENCER" style="endArrow=block;endFill=0;endSize=12;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" edge="1" parent="1" source="influenceur" target="influenceur">
+          <mxGeometry width="160" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="10" />
+              <mxPoint x="280" y="10" />
+              <mxPoint x="280" y="98" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

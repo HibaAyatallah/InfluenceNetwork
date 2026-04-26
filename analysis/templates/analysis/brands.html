@@ -1,0 +1,31 @@
+{% extends "analysis/base.html" %}
+
+{% block title %}Répertoire des Marques{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">💎 Répertoire des Marques</h1>
+
+<div class="row row-cols-1 row-cols-md-4 g-4">
+    {% for marque in marques %}
+    <div class="col">
+        <div class="card h-100 text-center shadow-sm hover-shadow">
+            <div class="card-body d-flex flex-column align-items-center justify-content-center" style="min-height: 200px;">
+                {% if marque.logo_url %}
+                    <img src="{{ marque.logo_url }}" class="img-fluid mb-3" alt="{{ marque.nom }}" style="max-height: 100px; max-width: 100%;">
+                {% else %}
+                    <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px; font-size: 2rem;">
+                        {{ marque.nom|first }}
+                    </div>
+                {% endif %}
+                <h5 class="card-title">{{ marque.nom }}</h5>
+            </div>
+            <div class="card-footer bg-transparent border-top-0">
+                <small class="text-muted">Partenaire certifié</small>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p>Aucune marque enregistrée.</p>
+    {% endfor %}
+</div>
+{% endblock %}

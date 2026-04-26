@@ -1,0 +1,356 @@
+{% extends "analysis/base.html" %}
+{% load number_filters %}
+
+{% block title %}{% if user.is_authenticated %}Dashboard{% else %}Track Instagram Influencers{% endif %} -
+InfluenceNetwork{% endblock %}
+
+{% block content %}
+
+{% if not user.is_authenticated %}
+<!-- ============================================ -->
+<!-- LANDING PAGE FOR NON-LOGGED USERS -->
+<!-- ============================================ -->
+
+<!-- Animated Hero -->
+<section class="text-center py-5 mb-5 position-relative">
+    <div data-aos="fade-up">
+        <span class="badge glow-pink rounded-pill px-4 py-2 mb-4"
+            style="background: linear-gradient(135deg, #ff2d75, #8b5cf6);">
+            <i class="fas fa-rocket me-2"></i>Free to Start • No Credit Card
+        </span>
+    </div>
+
+    <h1 class="display-3 fw-bold mb-4" data-aos="fade-up" data-aos-delay="100">
+        Track & Analyze<br>
+        <span class="gradient-text">Instagram Influencers</span>
+    </h1>
+
+    <p class="lead text-muted mb-5 mx-auto" style="max-width: 600px;" data-aos="fade-up" data-aos-delay="200">
+        The ultimate tool for discovering influencer connections, tracking follower growth,
+        and building powerful network visualizations.
+    </p>
+
+    <div class="d-flex gap-3 justify-content-center flex-wrap mb-5" data-aos="fade-up" data-aos-delay="300">
+        <a href="{% url 'signup' %}" class="btn btn-gradient btn-lg px-5 py-3">
+            <i class="fas fa-user-plus me-2"></i>Get Started Free
+        </a>
+        <a href="{% url 'login' %}" class="btn btn-outline-glow btn-lg px-5 py-3">
+            <i class="fas fa-sign-in-alt me-2"></i>Sign In
+        </a>
+    </div>
+
+    <!-- Animated Stats Preview -->
+    <div class="row g-4 justify-content-center" data-aos="fade-up" data-aos-delay="400">
+        <div class="col-4 col-md-3">
+            <div class="text-center">
+                <div class="fs-2 fw-bold gradient-text">500M+</div>
+                <small class="text-muted">Followers Tracked</small>
+            </div>
+        </div>
+        <div class="col-4 col-md-3">
+            <div class="text-center">
+                <div class="fs-2 fw-bold gradient-text">Live</div>
+                <small class="text-muted">Instagram Data</small>
+            </div>
+        </div>
+        <div class="col-4 col-md-3">
+            <div class="text-center">
+                <div class="fs-2 fw-bold gradient-text">∞</div>
+                <small class="text-muted">Network Maps</small>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="mb-5">
+    <div class="text-center mb-5" data-aos="fade-up">
+        <span class="badge bg-transparent border border-pink text-pink rounded-pill px-3 py-2 mb-3">
+            <i class="fas fa-star me-1"></i>Features
+        </span>
+        <h2 class="fw-bold">Everything You Need</h2>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+            <div class="card-premium text-center h-100 p-4">
+                <div class="feature-icon mb-4">
+                    <i class="fas fa-chart-line fs-1 text-pink"></i>
+                </div>
+                <h5 class="fw-bold mb-3">Real-Time Analytics</h5>
+                <p class="text-muted mb-0">Track follower growth, engagement rates, and performance trends with live
+                    Instagram data.</p>
+            </div>
+        </div>
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+            <div class="card-premium text-center h-100 p-4">
+                <div class="feature-icon mb-4">
+                    <i class="fas fa-project-diagram fs-1 text-purple"></i>
+                </div>
+                <h5 class="fw-bold mb-3">Network Visualization</h5>
+                <p class="text-muted mb-0">Discover hidden connections with beautiful, interactive network graphs.</p>
+            </div>
+        </div>
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+            <div class="card-premium text-center h-100 p-4">
+                <div class="feature-icon mb-4">
+                    <i class="fas fa-magic fs-1 text-pink"></i>
+                </div>
+                <h5 class="fw-bold mb-3">One-Click Import</h5>
+                <p class="text-muted mb-0">Just enter an Instagram username and we fetch all their data automatically.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="card-premium mb-5 p-5" data-aos="fade-up">
+    <div class="text-center mb-5">
+        <h3 class="fw-bold mb-2">How It <span class="gradient-text">Works</span></h3>
+        <p class="text-muted">Start analyzing in 3 simple steps</p>
+    </div>
+
+    <div class="row g-4 text-center">
+        <!-- Step 1 -->
+        <div class="col-md-4 position-relative">
+            <div class="mb-3">
+                <span class="badge glow-pink rounded-circle fs-4"
+                    style="width: 50px; height: 50px; display: inline-flex; align-items: center; justify-content: center; background: var(--primary-pink);">1</span>
+            </div>
+            <h5 class="fw-bold">Add Influencer</h5>
+            <p class="text-muted small">Enter any Instagram username to instantly fetch their profile and stats.</p>
+            <!-- Connector Line (Desktop) -->
+            <div class="d-none d-md-block position-absolute top-50 start-100 translate-middle"
+                style="width: 50px; height: 2px; background: rgba(255,45,117,0.3); z-index: 0;"></div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="col-md-4 position-relative">
+            <div class="mb-3">
+                <span class="badge rounded-circle fs-4"
+                    style="width: 50px; height: 50px; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,45,117,0.5); color: #fff;">2</span>
+            </div>
+            <h5 class="fw-bold">Visualize Network</h5>
+            <p class="text-muted small">See who they connect with and explore the influencer graph.</p>
+            <!-- Connector Line (Desktop) -->
+            <div class="d-none d-md-block position-absolute top-50 start-100 translate-middle"
+                style="width: 50px; height: 2px; background: rgba(255,45,117,0.3); z-index: 0;"></div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="col-md-4">
+            <div class="mb-3">
+                <span class="badge rounded-circle fs-4"
+                    style="width: 50px; height: 50px; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,45,117,0.5); color: #fff;">3</span>
+            </div>
+            <h5 class="fw-bold">Track Growth</h5>
+            <p class="text-muted small">Monitor real-time follower changes and engagement trends.</p>
+        </div>
+    </div>
+
+    <div class="text-center mt-5">
+        <a href="{% url 'signup' %}" class="btn btn-gradient btn-lg">
+            <i class="fas fa-rocket me-2"></i>Start for Free
+        </a>
+    </div>
+</section>
+
+<!-- Final CTA -->
+<section class="text-center py-5 mb-5" data-aos="fade-up">
+    <h2 class="fw-bold mb-3">Ready to <span class="gradient-text">Level Up?</span></h2>
+    <p class="text-muted mb-4">Create your free account in seconds</p>
+    <a href="{% url 'signup' %}" class="btn btn-gradient btn-lg px-5">
+        <i class="fas fa-user-plus me-2"></i>Get Started Free
+    </a>
+</section>
+
+<style>
+    .feature-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, rgba(255, 45, 117, 0.1), rgba(139, 92, 246, 0.1));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+    }
+
+    .bg-pink {
+        background: linear-gradient(135deg, #ff2d75, #ff6b9d);
+    }
+
+    .bg-purple {
+        background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+    }
+</style>
+
+{% elif is_search %}
+<!-- ============================================ -->
+<!-- SEARCH RESULTS -->
+<!-- ============================================ -->
+<section data-aos="fade-up">
+    <h2 class="mb-4">
+        Results for "<span class="gradient-text">{{ search_query }}</span>"
+    </h2>
+    <div class="card-premium mb-4">
+        {% for influenceur in search_results %}
+        <div class="d-flex align-items-center justify-content-between p-3 border-bottom"
+            style="border-color: var(--glass-border) !important;">
+            <div class="d-flex align-items-center gap-3">
+                <img src="{{ influenceur.photo_url|default:'https://via.placeholder.com/50' }}" class="rounded-circle"
+                    style="width: 50px; height: 50px; object-fit: cover;">
+                <div>
+                    <a href="{% url 'detail' influenceur_nom=influenceur.nom %}"
+                        class="text-white text-decoration-none fw-bold">
+                        {{ influenceur.nom }}
+                    </a>
+                    <div class="text-muted small">{{ influenceur.categorie }}</div>
+                </div>
+            </div>
+            <span class="badge bg-transparent border border-pink text-pink rounded-pill px-3 py-2">
+                {{ influenceur.follower_count|format_number }} followers
+            </span>
+        </div>
+        {% empty %}
+        <p class="text-muted text-center py-4 mb-0">No influencers found.</p>
+        {% endfor %}
+    </div>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-glow">
+        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+    </a>
+</section>
+
+{% else %}
+<!-- ============================================ -->
+<!-- LOGGED IN USER DASHBOARD -->
+<!-- ============================================ -->
+
+<!-- Hero Section -->
+<section class="text-center py-4 mb-5">
+    <div data-aos="fade-up">
+        <span class="badge glow-pink rounded-pill px-4 py-2 mb-4" style="background: var(--primary-pink);">
+            <i class="fas fa-bolt me-2"></i>Welcome back, {{ user.username }}!
+        </span>
+    </div>
+
+    <h1 class="hero-title mb-4" data-aos="fade-up" data-aos-delay="100">
+        Your Influencer<br>
+        <span class="gradient-text">Command Center</span>
+    </h1>
+
+    <p class="hero-subtitle mb-5" data-aos="fade-up" data-aos-delay="200">
+        Track, analyze, and discover top creators in your network.
+    </p>
+
+    <div class="d-flex gap-3 justify-content-center flex-wrap" data-aos="fade-up" data-aos-delay="300">
+        <a href="{% url 'analytics' %}" class="btn btn-gradient px-5 py-3">
+            <i class="fas fa-chart-bar me-2"></i>View Analytics
+        </a>
+        <a href="{% url 'add_influencer' %}" class="btn btn-outline-glow px-5 py-3">
+            <i class="fas fa-plus me-2"></i>Add Influencer
+        </a>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="row g-4 mb-5">
+    <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="card-premium text-center h-100">
+            <i class="fas fa-users fs-1 text-pink mb-3"></i>
+            <div class="stat-number">{{ total_influenceurs }}</div>
+            <div class="stat-label">Influencers Tracked</div>
+        </div>
+    </div>
+    <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+        <div class="card-premium text-center h-100">
+            <i class="fas fa-eye fs-1 text-purple mb-3"></i>
+            <div class="stat-number">{{ total_reach|format_number }}</div>
+            <div class="stat-label">Total Reach</div>
+        </div>
+    </div>
+    <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+        <div class="card-premium text-center h-100">
+            <i class="fas fa-sync fs-1 text-pink mb-3"></i>
+            <div class="stat-number">Live</div>
+            <div class="stat-label">Data Sync</div>
+        </div>
+    </div>
+</section>
+
+<!-- Top 3 Preview -->
+<section class="card-premium mb-5" data-aos="fade-up">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0">
+            <i class="fas fa-crown text-pink me-2"></i>Top Performers
+        </h4>
+        <a href="{% url 'analytics' %}" class="btn btn-sm btn-outline-glow">
+            View Full Report <i class="fas fa-arrow-right ms-2"></i>
+        </a>
+    </div>
+
+    <div class="row g-4">
+        {% for count, influenceur in top_influencers %}
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter }}00">
+            <div class="text-center p-4 rounded-3" style="background: rgba(255,255,255,0.02);">
+                <div class="position-relative d-inline-block mb-3">
+                    <img src="{{ influenceur.photo_url|default:'https://via.placeholder.com/80' }}"
+                        class="rounded-circle"
+                        style="width: 80px; height: 80px; object-fit: cover; border: 3px solid var(--primary-pink);">
+                    <span class="position-absolute top-0 start-100 translate-middle badge glow-pink rounded-pill"
+                        style="background: var(--primary-pink);">
+                        #{{ forloop.counter }}
+                    </span>
+                </div>
+                <h5 class="fw-bold mb-1">
+                    <a href="{% url 'detail' influenceur_nom=influenceur.nom %}"
+                        class="text-white text-decoration-none">
+                        {{ influenceur.nom }}
+                    </a>
+                </h5>
+                <p class="text-muted small mb-2">{{ influenceur.categorie }}</p>
+                <span class="gradient-text fw-bold fs-5">{{ count|format_number }}</span>
+                <span class="text-muted small">followers</span>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-4">
+            <i class="fas fa-user-plus fs-1 text-muted mb-3"></i>
+            <p class="text-muted mb-3">No influencers in your network yet</p>
+            <a href="{% url 'add_influencer' %}" class="btn btn-gradient">
+                <i class="fas fa-plus me-2"></i>Add Your First Influencer
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Quick Actions -->
+<section class="row g-4 mb-5">
+    <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+        <a href="{% url 'analytics' %}" class="card-premium text-center h-100 text-decoration-none d-block">
+            <i class="fas fa-microscope fs-1 text-pink mb-3"></i>
+            <h5 class="fw-bold text-white">Deep Analytics</h5>
+            <p class="text-muted small mb-0">Advanced insights and data visualization</p>
+        </a>
+    </div>
+    <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+        <a href="{% url 'network' %}" class="card-premium text-center h-100 text-decoration-none d-block">
+            <i class="fas fa-project-diagram fs-1 text-purple mb-3"></i>
+            <h5 class="fw-bold text-white">Network Graph</h5>
+            <p class="text-muted small mb-0">Visualize influencer connections</p>
+        </a>
+    </div>
+    <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+        <a href="{% url 'all_influencers' %}" class="card-premium text-center h-100 text-decoration-none d-block">
+            <i class="fas fa-th-large fs-1 text-pink mb-3"></i>
+            <h5 class="fw-bold text-white">Manage Network</h5>
+            <p class="text-muted small mb-0">View, edit, or remove influencers</p>
+        </a>
+    </div>
+</section>
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,178 @@
+{% extends "analysis/base.html" %}
+{% load number_filters %}
+
+{% block title %}Analytics - InfluenceNetwork{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<section class="text-center py-4 mb-5" data-aos="fade-up">
+    <span class="badge glow-pink rounded-pill px-4 py-2 mb-3" style="background: var(--primary-pink);">
+        <i class="fas fa-microscope me-2"></i>Deep Analysis
+    </span>
+    <h1 class="hero-title mb-3">
+        Network <span class="gradient-text">Intelligence</span>
+    </h1>
+    <p class="text-muted fs-5">
+        Comprehensive insights into your influencer ecosystem
+    </p>
+</section>
+
+<!-- Key Metrics -->
+<section class="row g-4 mb-5">
+    <div class="col-md-3" data-aos="fade-up" data-aos-delay="100">
+        <div class="card-premium text-center h-100">
+            <i class="fas fa-users fs-1 text-pink mb-3"></i>
+            <div class="stat-number">{{ total_influenceurs }}</div>
+            <div class="stat-label">Total Profiles</div>
+        </div>
+    </div>
+    <div class="col-md-3" data-aos="fade-up" data-aos-delay="200">
+        <div class="card-premium text-center h-100">
+            <i class="fas fa-eye fs-1 text-purple mb-3"></i>
+            <div class="stat-number">{{ total_reach|format_number }}</div>
+            <div class="stat-label">Combined Reach</div>
+        </div>
+    </div>
+    <div class="col-md-3" data-aos="fade-up" data-aos-delay="300">
+        <div class="card-premium text-center h-100">
+            <i class="fas fa-tags fs-1 text-pink mb-3"></i>
+            <div class="stat-number">{{ categories|length }}</div>
+            <div class="stat-label">Categories</div>
+        </div>
+    </div>
+    <div class="col-md-3" data-aos="fade-up" data-aos-delay="400">
+        <div class="card-premium text-center h-100">
+            <i class="fas fa-bolt fs-1 text-purple mb-3"></i>
+            <div class="stat-number">Live</div>
+            <div class="stat-label">Data Sync</div>
+        </div>
+    </div>
+</section>
+
+<!-- Network Profiles (New Section replacing Influence Ranking) -->
+<section class="row g-4 mb-5">
+    <div class="col-lg-8">
+        <div class="card-premium" data-aos="fade-right">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold mb-0">
+                    <i class="fas fa-network-wired text-pink me-2"></i>Network Profiles
+                </h4>
+                <span class="badge bg-dark border border-secondary">Top 10</span>
+            </div>
+
+            <div class="d-flex flex-column gap-3">
+                {% for inf in all_influenceurs|slice:":10" %}
+                <div class="d-flex align-items-center p-3 rounded-3"
+                    style="background: rgba(255,255,255,0.02); transition: all 0.3s ease;" data-aos="fade-up"
+                    data-aos-delay="{{ forloop.counter }}0">
+
+                    <a href="{% url 'detail' influenceur_nom=inf.nom %}">
+                        <img src="{{ inf.photo_url|default:'https://via.placeholder.com/50' }}"
+                            class="rounded-circle me-3"
+                            style="width: 50px; height: 50px; object-fit: cover; border: 2px solid var(--primary-pink);">
+                    </a>
+
+                    <div class="flex-grow-1">
+                        <a href="{% url 'detail' influenceur_nom=inf.nom %}" class="text-white text-decoration-none">
+                            <h6 class="fw-bold mb-0">{{ inf.nom }}</h6>
+                        </a>
+                        <small class="text-pink">@{{ inf.username_insta }}</small>
+                    </div>
+
+                    <div class="text-end me-4">
+                        <div class="text-pink fw-bold">{{ inf.follower_count|format_number }}</div>
+                        <small class="text-muted">followers</small>
+                    </div>
+
+                    <div class="text-end">
+                        <div class="text-purple fw-bold">{{ inf.post_count|format_number }}</div>
+                        <small class="text-muted">posts</small>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center py-4">No profiles in network yet</p>
+                {% endfor %}
+            </div>
+
+            {% if all_influenceurs|length > 6 %}
+            <div class="text-center mt-4">
+                <a href="{% url 'all_influencers' %}" class="btn btn-outline-glow btn-sm">
+                    View All {{ all_influenceurs|length }} Profiles <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Engagement Stats -->
+    <div class="col-lg-4">
+        <div class="card-premium h-100" data-aos="fade-left">
+            <h4 class="fw-bold mb-4">
+                <i class="fab fa-instagram text-pink me-2"></i>Top Engagement
+            </h4>
+
+            <div class="d-flex flex-column gap-3">
+                {% for count, inf in top_influencers|slice:":5" %}
+                <div class="d-flex align-items-center p-3 rounded-3" style="background: rgba(255,255,255,0.02);">
+                    <img src="{{ inf.photo_url|default:'https://via.placeholder.com/40' }}" class="rounded-circle me-3"
+                        style="width: 40px; height: 40px; object-fit: cover;">
+                    <div class="flex-grow-1">
+                        <h6 class="fw-bold mb-0 small">{{ inf.nom }}</h6>
+                        <small class="text-muted">{{ count|format_number }} followers</small>
+                    </div>
+                    <span class="badge glow-pink rounded-pill px-3 py-2" style="background: var(--primary-pink);">
+                        #{{ forloop.counter }}
+                    </span>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center">No profiles yet</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Influence Score Distribution (Updated with Followers) -->
+<section class="card-premium mb-5" data-aos="fade-up">
+    <h4 class="fw-bold mb-4">
+        <i class="fas fa-signal text-pink me-2"></i>Influence Score Distribution
+    </h4>
+
+    <div class="row g-4">
+        {% for inf, score in scores_networkx %}
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter }}0">
+            <div class="p-4 rounded-3" style="background: rgba(255,255,255,0.02);">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <img src="{{ inf.photo_url|default:'https://via.placeholder.com/48' }}" class="rounded-circle"
+                        style="width: 48px; height: 48px; object-fit: cover; border: 2px solid var(--primary-pink);">
+                    <div class="flex-grow-1">
+                        <h6 class="fw-bold mb-0">{{ inf.nom }}</h6>
+                        <small class="text-muted">{{ inf.follower_count|format_number }} followers</small>
+                    </div>
+                    <span class="gradient-text fw-bold fs-5">{{ score|floatformat:1 }}%</span>
+                </div>
+                <div class="progress-bar-animated">
+                    <div class="fill" style="width: {{ score|floatformat:0 }}%;"></div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center text-muted py-4">
+            <p>Add influencers to see analytics data</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Actions -->
+<section class="d-flex gap-3 mb-5" data-aos="fade-up">
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-glow">
+        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+    </a>
+    <a href="{% url 'add_influencer' %}" class="btn btn-gradient">
+        <i class="fas fa-plus me-2"></i>Add More Influencers
+    </a>
+</section>
+
+{% endblock %}
